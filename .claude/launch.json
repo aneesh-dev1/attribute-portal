@@ -1,0 +1,6 @@
+{
+ "version": "0.0.1",
+ "configurations": [
+  { "name": "portal-preview", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "export PATH=\"$HOME/.local/node-v24.24.0/bin:$PATH\"; cd app && exec npm run preview"], "port": 5181 }
+ ]
+}

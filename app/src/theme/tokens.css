@@ -1,0 +1,135 @@
+/* Design tokens: the single source for colour, type, spacing, radius, elevation and motion.
+   Tints and shades derive from the same few hues. */
+@font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono Variable";font-style:normal;font-weight:100 800;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin-wght.woff2) format("woff2")}
+
+:root{
+  /* Brand */
+  --navy-950:#002b40;
+  --navy-900:#193a50;
+  --navy-800:#1b425b;
+  --navy-700:#004364;
+  --cyan-700:#007b99;
+  --cyan-600:#007f9e;
+  --cyan-500:#00a6ca;
+  --cyan-400:#51abc4;
+  --cyan-300:#69cbd8;
+  --cyan-100:#d9f0f5;
+  --cyan-50:#eaf6f8;
+  --yellow-500:#fcd800;
+  --yellow-400:#f8df46;
+  --yellow-50:color-mix(in srgb,var(--yellow-500) 10%,#fff);
+
+  /* Neutrals */
+  --n-0:#fff;
+  --n-25:#f8fafb;
+  --n-50:#f4f7f9;
+  --n-100:#eef2f4;
+  --n-200:#d9e3e9;
+  --n-300:#c8d7df;
+  --n-400:#9fb2bd;
+  --n-500:#66808c;
+  --n-600:#596c78;
+  --n-700:#3d5566;
+
+  /* Status (existing match-band colours) */
+  --success:#2b8b65;
+  --success-50:color-mix(in srgb,var(--success) 9%,#fff);
+  --warning:#e9ba37;
+  --warning-text:color-mix(in srgb,var(--warning) 45%,var(--navy-900));
+  --warning-50:color-mix(in srgb,var(--warning) 12%,#fff);
+  --attention:color-mix(in srgb,var(--warning) 50%,var(--danger));
+  --attention-text:color-mix(in srgb,var(--attention) 70%,var(--navy-900));
+  --attention-50:color-mix(in srgb,var(--attention) 9%,#fff);
+  --danger:#ce6256;
+  --danger-text:color-mix(in srgb,var(--danger) 75%,var(--navy-900));
+  --danger-50:color-mix(in srgb,var(--danger) 8%,#fff);
+
+  /* Semantic roles */
+  --surface-canvas:var(--n-50);
+  --surface-card:var(--n-0);
+  --surface-sunken:var(--n-25);
+  --surface-hover:color-mix(in srgb,var(--cyan-50) 60%,#fff);
+  --border-subtle:var(--n-100);
+  --border-default:var(--n-200);
+  --border-strong:var(--n-300);
+  --text-strong:var(--navy-900);
+  --text-default:var(--n-700);
+  --text-muted:var(--n-600);
+  --text-faint:var(--n-500);
+  --text-link:var(--cyan-700);
+  --action-primary:var(--yellow-500);
+  --action-primary-hover:var(--yellow-400);
+  --action-primary-text:var(--navy-900);
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--cyan-500) 35%,transparent);
+
+  /* Type */
+  --font-sans:"Inter Variable",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-mono:"JetBrains Mono Variable",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --text-2xs:.75rem; /* 12: badges, keys and counts in circles */
+  --text-xs:.8125rem; /* 13: supporting detail and code */
+  --text-sm:.9375rem; /* 15: everything people read or click */
+  --text-md:.9375rem; /* 15: same size, used where weight sets it apart */
+  --text-lg:1.125rem; /* 18: section headings */
+  --text-xl:1.375rem; /* 22: the name of a test or flow */
+  --text-2xl:1.75rem; /* 28: page titles */
+  --text-3xl:1.75rem; /* 28: page titles */
+  --leading-tight:1.25;
+  --leading-normal:1.5;
+  --tracking-caps:.08em;
+
+  /* Space (4px grid) */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+
+  /* Radius */
+  --radius-sm:4px;
+  --radius-md:8px;
+  --radius-lg:12px;
+  --radius-full:999px;
+
+  /* Elevation */
+  --shadow-1:0 1px 2px rgb(24 42 58/.06),0 1px 1px rgb(24 42 58/.03);
+  --shadow-2:0 4px 12px rgb(24 42 58/.14);
+  --shadow-3:0 6px 18px rgb(24 42 58/.2);
+
+  /* Motion */
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.4,.64,1);
+  --dur-1:120ms;
+  --dur-2:150ms;
+  --dur-3:180ms;
+
+  /* Layout */
+  --topbar-height:56px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:var(--font-sans);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--surface-canvas);color:var(--text-strong)}
+code,kbd,samp,pre{font-family:var(--font-mono)}
+
+/* Lucide sprite icons: <svg class="lucide"><use href="assets/lucide-sprite.svg#name"/></svg> */
+svg.lucide{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke,1.75);stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em}
+
+@media (prefers-reduced-motion:reduce){:root{--dur-1:0ms;--dur-2:0ms;--dur-3:0ms}}
+body.reduce-motion{--dur-1:0ms;--dur-2:0ms;--dur-3:0ms}
+
+/* Scrollbars follow the theme: thin and rounded, a quiet brand-teal tint on light surfaces and soft white on the
+   dark surfaces marked `.on-dark`. Where the browser styles scrollbar parts, the thumb deepens on hover. */
+:root{--scroll-thumb:color-mix(in srgb,var(--cyan-700) 38%,transparent);--scroll-thumb-hover:var(--cyan-700);--scroll-track:transparent;--scroll-size:10px}
+.on-dark{--scroll-thumb:rgb(255 255 255/.26);--scroll-thumb-hover:var(--cyan-400)}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
+@supports not (scrollbar-color:auto){
+ ::-webkit-scrollbar{width:var(--scroll-size);height:var(--scroll-size)}
+ ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:var(--scroll-track)}
+ ::-webkit-scrollbar-thumb{min-height:36px;border:3px solid transparent;border-radius:999px;background:var(--scroll-thumb) padding-box}
+ ::-webkit-scrollbar-thumb:hover{background-color:var(--scroll-thumb-hover)}
+}

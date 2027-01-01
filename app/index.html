@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attribute Portal</title>
+<link rel="icon" href="data:,">
+<style>
+/* First skeleton: shown before any JavaScript has loaded. Its sizes match the real screen. */
+.boot{position:fixed;inset:0;padding-left:60px;display:grid;grid-template-rows:60px 40px 64px 40px 1fr;background:linear-gradient(#002b40,#002b40) 0 0/60px 100% no-repeat #fff;overflow:hidden}
+.boot i{display:block;height:12px;border-radius:4px;background:#e4ebef}
+.boot-top{display:flex;align-items:center;gap:12px;padding:0 20px}
+.boot-top i{height:40px;border-radius:8px;background:#eef2f4;flex:0 0 104px}.boot-top i:first-child{flex:1}.boot-track{display:flex;align-items:center;gap:6px;padding:0 20px}.boot-track i{flex:1;height:44px;background:#f4f7f9}.boot-track i:first-child{flex:0 0 150px;background:none}
+@media(max-height:600px){.boot{grid-template-rows:54px 38px 50px 40px 1fr}.boot-track i{height:36px}}
+.boot-bar,.boot-head{display:flex;align-items:center;padding:0 20px}
+.boot-row{display:grid;grid-template-columns:108px 100px minmax(0,1fr) 76px 84px 172px 108px;gap:24px;align-items:center;height:56px;padding:0 56px}
+.boot-row i:nth-child(3){max-width:420px}
+</style>
+</head>
+<body class="ds">
+<div id="app"><div class="boot" role="status" aria-label="Loading the attribute portal">
+<div class="boot-top"><i></i><i></i><i></i></div><div class="boot-bar"><i style="width:420px"></i></div><div class="boot-track"><i></i><i></i><i></i><i></i><i></i></div><div class="boot-head" style="background:#eef2f4"></div>
+<div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

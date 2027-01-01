@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+# Data never goes into Git
+*.db
+*.db-wal
+*.db-shm
+/uploads/
+/backups/
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
