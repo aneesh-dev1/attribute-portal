@@ -1,20 +1,29 @@
-/* Reading an import. Phase 1 reads the real Excel file; here the file is made up, but matching, checking and saving work. */
+/* Importing a file: finding its table, matching its columns, and checking every row before anything is saved. */
 import { extra, valueOf, type Column } from './columns'
 import { CATEGORIES, REGIONS, STAGES, VIEWSETS, regionLabel } from './config'
-import { findRow, missing, allRows, isGone, type Given } from './sample'
+import type { Sheet } from './reading'
+import type { Answer } from './reading.worker'
+import { findRow, type Given } from './sample'
 
-export interface File { name: string; heads: string[]; rows: string[][] }
-export function sampleFile(region: string): File {
-  const has = allRows.filter(r => r.region === region && !isGone(r.id)), old = has.filter((_, i) => i % 40 === 7).slice(0, 24), fresh = missing(region, old.length ? 8 : 24)
-  const envs = ['DEV', 'QA', 'UAT', 'PROD'], teams = ['Bureau data', 'Scores', 'Partner feeds'], rows: string[][] = []
-  let moved = 0
-  for (const r of old) rows.push([r.name, r.description, r.viewset.toUpperCase(), r.category, envs[r.stage < 3 && moved++ < 3 ? r.stage + 1 : r.stage]!, '', teams[r.id % 3]!])
-  fresh.forEach((r, i) => rows.push([r.name, r.description!, r.viewset!.toUpperCase(), r.category!, 'DEV', i % 3 ? '' : 'Asked for by the sample team', teams[i % 3]!]))
-  rows.splice(5, 0, ['', 'How many loans were opened in the last 5 months.', 'TRADE', 'Simple', 'DEV', '', teams[0]!])
-  /* A formula in the description, and no category given. */
-  if (old.length > 1) rows.push([`${fresh[0]!.name.slice(0, -3)}98S`, `Share of two amounts. Formula: IF(${old[1]!.name}=0, 0, ${old[0]!.name}/${old[1]!.name})`, 'TRADE', '', 'DEV', '', teams[0]!])
-  rows.push([...rows[0]!], [`${fresh[0]!.name.slice(0, -3)}99S`, fresh[0]!.description!, 'TRADE', 'Simple', 'LIVE', '', teams[1]!])
-  return { name: `${regionLabel(region)} sample.xlsx`, heads: ['Attr Nm', 'Meaning', 'Deals With', 'Attr Type', 'Current Env', 'Remarks', 'Owner Team'], rows }
+/* `at` holds each row's number in the file, so that a message can say where to look. */
+export interface File { name: string; heads: string[]; rows: string[][]; at: number[] }
+const letter = (i: number): string => (i > 25 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26)
+/* The headings are the first row with two or more filled cells, so a title above them does no harm. */
+export function table(name: string, sheet: Sheet): File {
+  const first = Math.max(0, sheet.rows.findIndex(r => r.cells.filter(c => c.trim()).length > 1)), body = sheet.rows.slice(first + 1), wide = Math.max(...sheet.rows.slice(first).map(r => r.cells.length)), seen = new Set<string>()
+  const columns = Array.from({ length: wide }, (_, i) => i).filter(i => sheet.rows[first]!.cells[i]?.trim() || body.some(r => r.cells[i]?.trim()))
+  const heads = columns.map(i => { const text = sheet.rows[first]!.cells[i]?.replace(/\s+/g, ' ').trim() || `Column ${letter(i)}`; let head = text; for (let n = 2; seen.has(head); n++) head = `${text} (${n})`; seen.add(head); return head })
+  return { name, heads, rows: body.map(r => columns.map(i => r.cells[i] ?? '')), at: body.map(r => r.at) }
+}
+/* Reading happens in a worker, so the screen stays smooth. The file is not sent anywhere. */
+export function readFile(file: globalThis.File): { done: Promise<Sheet[]>; stop: () => void } {
+  const worker = new Worker(new URL('./reading.worker.ts', import.meta.url), { type: 'module' })
+  const done = new Promise<Sheet[]>((resolve, reject) => {
+    worker.onmessage = (event: MessageEvent<Answer>) => { worker.terminate(); 'why' in event.data ? reject(new Error(event.data.why)) : resolve(event.data.sheets) }
+    worker.onerror = () => { worker.terminate(); reject(new Error('This file could not be read. Reload the page and try again.')) }
+  })
+  worker.postMessage(file)
+  return { done, stop: () => worker.terminate() }
 }
 
 export const FIELDS = [{ id: 'name', label: 'Name' }, { id: 'description', label: 'Descriptions' }, { id: 'viewset', label: 'Viewset' }, { id: 'category', label: 'Category' }, { id: 'stage', label: 'Stage' }] as const
@@ -24,9 +33,9 @@ const kept = new Map<string, Match>()
 export const keep = (region: string, match: Match) => kept.set(region, match)
 const HINTS: [string, RegExp][] = [['name', /\b(nm|name|attribute)\b/], ['description', /mean|desc|definition/], ['viewset', /view|deal/], ['category', /type|categ/], ['stage', /env|stage/]]
 export function guess(region: string, heads: string[]): Match {
-  const before = kept.get(region) ?? {}, match: Match = {}, free = (id: string) => !!id && !Object.values(match).includes(id)
+  const before = kept.get(region) ?? {}, match: Match = Object.create(null), free = (id: string) => !!id && !Object.values(match).includes(id)
   for (const head of heads) {
-    const text = head.toLowerCase(), own = extra.value.find(c => c.name.toLowerCase() === text)?.id ?? '', was = before[head]
+    const text = head.toLowerCase(), own = extra.value.find(c => c.name.toLowerCase() === text)?.id ?? '', was = Object.hasOwn(before, head) ? before[head] : undefined
     const found = was !== undefined && (!/^x/.test(was) || extra.value.some(c => c.id === was)) ? was : own || FIELDS.find(f => f.label.toLowerCase() === text)?.id || HINTS.find(([, like]) => like.test(text))?.[0] || ''
     match[head] = found === 'new' || free(found) ? found : ''
   }
@@ -50,7 +59,7 @@ export interface Checked { at: number; name: string; kind: 'new' | 'changed' | '
 export function check(file: File, match: Match, region: string): Checked[] {
   const seen = new Map<string, number>(), label = (id: string, head: string) => FIELDS.find(f => f.id === id)?.label ?? extra.value.find(c => c.id === id)?.name ?? head
   return file.rows.map((cells, i) => {
-    const at = i + 2, get = (id: string) => cells[file.heads.findIndex(h => match[h] === id)]?.trim() ?? '', name = get('name').toUpperCase()
+    const at = file.at[i]!, get = (id: string) => cells[file.heads.findIndex(h => match[h] === id)]?.trim() ?? '', name = get('name').toUpperCase()
     const out: Checked = { at, name, kind: 'new', why: '', given: { name }, more: [], changes: [] }, bad = (why: string) => { out.kind = 'invalid'; out.why = why; return out }
     if (!name) return bad('The name is missing')
     if (seen.has(name)) return bad(`${name} is already on row ${seen.get(name)}`)

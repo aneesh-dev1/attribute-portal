@@ -116,11 +116,6 @@ export function unlink(id: number) { tie[id - 1] = fresh++; changes.value++ }
 export interface Given { name: string; description?: string; viewset?: string; category?: string; stage?: number }
 const codes = new Map(algos.map((a, i) => [`${SUBJECTS[a.s]![0]}${MEASURES[a.m]![0]}${String(MONTHS[a.w]).padStart(2, '0')}S`, i]))
 export const findRow = (name: string) => rowById(byName.get(name) ?? 0)
-export function missing(region: string, count: number): Given[] {
-  const start = REGIONS.find(r => r.id === region)!.prefix, list: Given[] = []
-  for (const [code, i] of codes) { if (list.length === count) break; if (!findRow(start + code)) { const a = algos[i]!, m = MEASURES[a.m]!; list.push({ name: start + code, description: fill(m[4], a), viewset: m[1], category: COMPLEX[m[0]] ? 'Complex' : 'Simple' }) } }
-  return list
-}
 export function importRows(region: string, list: Given[]) {
   const old: Row[] = [], added: number[] = [], back: number[] = []
   const ids = list.map(given => {

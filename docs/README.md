@@ -1,6 +1,6 @@
 # Attribute Portal: clickable prototype
 
-This is the layout only. All names, numbers and people in it are made up. It saves nothing, has no server or database, and does not contact the TAD UI.
+This is the layout only. All names, numbers and people in it are made up. It saves nothing for good, has no server or database, and does not contact the TAD UI.
 
 ## What you need
 
@@ -48,3 +48,12 @@ Retry keeps failing at the second address. Open http://localhost:5181 to go back
 - **Linked to**: the regions that have the same calculation under another name.
 - The plus at the end of the heading row adds a column. In the prototype, added columns, values and regions last until the page is reloaded.
 - **Descriptions** may hold a formula. The portal finds it by a word such as "Formula:", an if/else, an Excel IF(…), or names joined by + - * /. It splits it into conditions only when the structure is certain. Otherwise it shows the text as written. It never calculates a formula.
+
+## Importing a file
+
+Click Import, choose the region, then drop a file on the dialog or use Browse files. `docs/sample-import.xlsx` is a made-up file to try, for the region India MFI.
+
+- It reads `.xlsx`, `.xlsm` and `.csv`, up to 25 MB and 50,000 rows. Save an old `.xls`, an `.xlsb` or a file with a password as `.xlsx` first.
+- The headings are the first row with two or more filled cells. Hidden sheets are left out. Dates become year-month-day, and a formula gives the value Excel last saved.
+- The file is read in the browser on this computer and is not sent anywhere. The prototype forgets what was imported when the page is reloaded.
+- No package is used for this. The reader is `app/src/reading.ts`.

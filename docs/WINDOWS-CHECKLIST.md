@@ -21,6 +21,7 @@ Laptop model, Windows version, browser and scaling used: ______
 - [ ] Switch between the five tabs: no delay or flash
 - [ ] Type `06S`, then `personal loans opened`: results appear as you pause
 - [ ] Drag the line between the list and the details: it follows the pointer
+- [ ] Click Import, then close it: the dialog grows out of the button and goes back without stutter, and the list has not moved
 - [ ] Repeat on battery power and during a video call
 
 ## Keyboard
@@ -35,5 +36,8 @@ Laptop model, Windows version, browser and scaling used: ______
 ## If something is slow
 In Edge or Chrome press F12, open Performance, record five seconds of the slow action and save the recording.
 - [ ] Region buttons and stage steps narrow the list, and their numbers change with the search
-- [ ] Import: each column of the sample file can go to a table column, become a new column, or be left out
+- [ ] Import: choose `docs/sample-import.xlsx` with Browse files, then again by dragging it onto the dialog
+- [ ] Import: an old `.xls` file, and one with a password, each give a clear message
+- [ ] Import: each column of the file can go to a table column, become a new column, or be left out
+- [ ] Import: close it after choosing a file and open it again: it is where you left it
 - [ ] After an import, Undo takes it back out
